@@ -1,0 +1,6 @@
+# Normalize all text files to LF in the repository
+* text=auto eol=lf
+
+# Windows batch and command files must be CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
