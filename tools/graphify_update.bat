@@ -47,6 +47,8 @@ if errorlevel 1 (
 echo === [1/2] live-graph AST refresh (no LLM) : %CODE_DIR% ===
 set "GRAPHIFY_OUT=%CD%\graphify-out"
 "%GRAPHIFY%" update "%CD%\%CODE_DIR%"
+REM A failed refresh must fail the run even though the smoke test below still runs.
+set "RC=%ERRORLEVEL%"
 echo.
 
 echo === [2/2] smoke test: live root graph ===
@@ -67,6 +69,6 @@ echo.
 echo --- sample query ---
 REM --context call: follow call edges; a question mentioning "modules" otherwise gets import context and may show only one node.
 "%GRAPHIFY%" query "What are the main modules and how do they connect?" --context call
+if "%RC%"=="0" set "RC=%ERRORLEVEL%"
 
-popd
-endlocal
+popd & endlocal & exit /b %RC%
