@@ -1,0 +1,13 @@
+# Graph scan covers first-party code only: /power_renamer/
+/media/
+/tools/
+/tickets/
+/tmp/
+/bin/
+/.idea/
+/.claude/
+/.reasonix/
+/claude-plans/
+/code_analysis_results/
+/graphify-out/
+__pycache__/
