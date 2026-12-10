@@ -1,0 +1,32 @@
+{
+  "log_level": "all",
+  "max_lines_per_file": {
+    "enabled": true,
+    "warning": 300,
+    "error": 500,
+    "exclude_patterns": ["__pycache__/**", "*.pyc", "venv/**", ".venv/**", "*venv/**", "env/**", ".git/**", ".ruff_cache/**", ".claude/**", ".idea/**", "tickets/**", "tmp/**", "graphify-out/**", "code_analysis_results/**"]
+  },
+  "pmd_duplicates": {
+    "enabled": true,
+    "minimum_tokens": 100,
+    "exclude_patterns": {
+      "python": ["__pycache__/**", "*.pyc", "venv/**", ".venv/**", "*venv/**", "env/**", ".git/**", "tickets/**", "tmp/**", "graphify-out/**", "code_analysis_results/**"]
+    }
+  },
+  "pmd_similar_code": {
+    "enabled": false,
+    "minimum_tokens": 100,
+    "ignore_identifiers": true,
+    "ignore_literals": true,
+    "ignore_annotations": false,
+    "exclude_patterns": {
+      "python": ["__pycache__/**", "*.pyc", "venv/**", ".venv/**", "*venv/**", "env/**", ".git/**", "tickets/**", "tmp/**", "graphify-out/**", "code_analysis_results/**"]
+    }
+  },
+  "ruff_analyze": {
+    "enabled": true,
+    "select": ["E", "F", "W"],
+    "ignore": ["W191", "E501"],
+    "exclude_patterns": ["venv/**", "__pycache__/**", ".git/**", "tickets/**", "tmp/**", "graphify-out/**"]
+  }
+}
