@@ -4,12 +4,17 @@
     "TICKETS_WATCHER_COMMANDS.md": 3
   },
   "command_check_scripts": [
+    "analyze_changed_and_new_files.bat",
+    "analyze_code.bat",
+    "analyze_code_config.bat",
+    "analyze_code_config.example.bat",
     "graphify_update.bat",
     "run_tests.bat"
   ],
   "analysis_commands": [
     "tools\\run_tests.bat",
-    "ruff check power_renamer test_naming.py"
+    "ruff check power_renamer test_naming.py",
+    "tools\\analyze_changed_and_new_files.bat"
   ],
   "analysis_commands_seen": {
     "scripts": [
@@ -21,13 +26,17 @@
   "analysis_code_quality_answered": true,
   "analysis_command_kinds": {
     "tools\\run_tests.bat": "test",
-    "ruff check power_renamer test_naming.py": "code_quality"
+    "ruff check power_renamer test_naming.py": "code_quality",
+    "tools\\analyze_changed_and_new_files.bat": "code_quality"
   },
   "analysis_command_states": {
     "tools\\run_tests.bat": {
       "test": "green"
     },
     "ruff check power_renamer test_naming.py": {
+      "code_quality": "green"
+    },
+    "tools\\analyze_changed_and_new_files.bat": {
       "code_quality": "green"
     }
   }
