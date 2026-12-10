@@ -33,3 +33,28 @@ they are intentionally referenced, not imported.
 # graphify
 
 This project's code directory is `power_renamer/`.
+
+## Code Analysis
+
+Two analysis modes of the cli-code-analyzer (machine-local path in
+`tools/analyze_code_config.bat`, copied from `tools/analyze_code_config.example.bat`):
+
+**Changed-files run (default after implementing a feature or fixing a bug):**
+
+```bash
+powershell -Command "cmd /c '.\tools\analyze_changed_and_new_files.bat'"
+```
+
+Uses `--only-changed --fail-on-warnings`: only files new/modified vs git `HEAD` (untracked
+included) are reported, and any warning or error exits non-zero. The Tickets Watcher runs it as
+a `code_quality` analysis command.
+
+**Full run (whole-project audits):**
+
+```bash
+powershell -Command "cmd /c '.\tools\analyze_code.bat'"
+```
+
+Results land in `code_analysis_results/` as per-rule CSV files; a missing CSV means that rule
+found nothing. `code_analysis_rules.json` ignores Ruff `W191` (the code is indented with tabs)
+and `E501` (no line-length limit is used in this project).
