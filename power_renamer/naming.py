@@ -1,4 +1,5 @@
 """Pure name-building logic for Power Rename and Power Replace (no fman or Qt imports)."""
+import collections
 import os.path
 import re
 
@@ -18,6 +19,28 @@ _TOKEN_RE = re.compile(r'\{(name|ext|folder)\}|\{date(?::([^}]*))?\}|(#+)')
 
 CASES = ('keep', 'lower', 'upper', 'title')
 EXT_CASES = ('keep', 'lower', 'upper')
+
+# Placeholder helper choices as (label, code); the first entry of each is the default.
+SIMPLE_TOKENS = (('Original name', '{name}'), ('Extension', '{ext}'), ('Folder name', '{folder}'))
+DATE_YEARS = (('4 digits', '%Y'), ('2 digits', '%y'), ('none', ''))
+DATE_MONTHS = (('number', '%m'), ('name', '%B'), ('short name', '%b'), ('none', ''))
+DATE_DAYS = (('number', '%d'), ('none', ''))
+DATE_TIMES = (('none', ''), ('hours+minutes', '%H%M'), ('hours+minutes+seconds', '%H%M%S'))
+DATE_SEPARATORS = (('-', '-'), ('_', '_'), ('.', '.'), ('none', ''))
+
+PlaceholderSample = collections.namedtuple('PlaceholderSample', 'name modified folder')
+
+
+def date_format(year, month, day, time, separator):
+	return separator.join(code for code in (year, month, day, time) if code)
+
+
+def date_token(fmt):
+	return '{date}' if fmt == DEFAULT_DATE_FORMAT else '{date:' + fmt + '}'
+
+
+def counter_token(digits):
+	return '#' * digits
 
 
 def strip_preview_prefix(text):

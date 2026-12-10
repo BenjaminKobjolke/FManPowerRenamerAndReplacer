@@ -32,6 +32,7 @@ Enter a pattern:
   - `{date}` modified date as `2026-12-10`, or `{date:%Y%m%d}` with any [strftime format](https://docs.python.org/3/library/datetime.html#strftime-and-strptime-format-codes)
   - `{folder}` name of the folder the files are in
   - any other `{...}` stays as typed
+- The **+** button right of the pattern opens a helper: pick a counter, name, extension, folder or modified date, choose its format (digits, year/month/day/time, separator), see an example from the first selected file, and click **Insert** to put the placeholder at the cursor.
 - Extension: the pattern only sets the extension when it ends in a real extension, a dot plus up to 10 letters/digits with at least one letter (`.png`, `.mp3`, `.7z`), or in `.{ext}`. Otherwise the original extension is kept, so `v1.2_##` renames `a.jpg` to `v1.2_01.jpg`.
   - If the extension only differs in case (e.g. `.PNG` to `.png`), your case is applied.
   - If you change the extension to a different type (e.g. `.PNG` to `.jpg`), you are asked once for all files. Answer No to keep the original extensions.

@@ -4,10 +4,11 @@ import re
 from fman.impl.util.qt.thread import run_in_main_thread
 from PyQt5.QtWidgets import (
 	QCheckBox, QComboBox, QDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
-	QListWidget, QPushButton, QSpinBox, QVBoxLayout,
+	QListWidget, QPushButton, QSpinBox, QToolButton, QVBoxLayout,
 )
 
 from .naming import CASES, EXT_CASES
+from .placeholder_dialog import ask_placeholder
 
 MODE_RENAME = 'rename'
 MODE_REPLACE = 'replace'
@@ -17,11 +18,12 @@ WARNING_PREFIX = '⚠ '
 
 
 class _RenameDialog(QDialog):
-	def __init__(self, mode, compute, initial_search=''):
+	def __init__(self, mode, compute, initial_search='', sample=None):
 		super().__init__()
 		self.setWindowTitle(TITLES[mode])
 		self.setMinimumWidth(700)
 		self._mode = mode
+		self._sample = sample
 		self._compute = compute
 		self._build(initial_search)
 		self._refresh()
@@ -37,7 +39,14 @@ class _RenameDialog(QDialog):
 			self.step = QSpinBox()
 			self.step.setRange(1, 999999999)
 			self.step.setValue(1)
-			form.addRow('Pattern', self.pattern)
+			insert_button = QToolButton()
+			insert_button.setText('+')
+			insert_button.setToolTip('Insert a placeholder')
+			insert_button.clicked.connect(self._insert_placeholder)
+			pattern_row = QHBoxLayout()
+			pattern_row.addWidget(self.pattern)
+			pattern_row.addWidget(insert_button)
+			form.addRow('Pattern', pattern_row)
 			form.addRow('Counter start', self.start)
 			form.addRow('Counter step', self.step)
 			self.pattern.textChanged.connect(self._refresh)
@@ -83,6 +92,12 @@ class _RenameDialog(QDialog):
 		layout.addWidget(self.status)
 		layout.addLayout(buttons)
 
+	def _insert_placeholder(self):
+		token = ask_placeholder(self, self._sample)
+		if token:
+			self.pattern.insert(token)
+		self.pattern.setFocus()
+
 	def inputs(self):
 		values = {
 			'name_case': self.name_case.currentText(),
@@ -115,12 +130,13 @@ class _RenameDialog(QDialog):
 
 
 @run_in_main_thread
-def show_rename_dialog(mode, compute, initial_search=''):
+def show_rename_dialog(mode, compute, initial_search='', sample=None):
 	"""Show the dialog; return the chosen inputs, or None when cancelled.
 
 	compute(inputs) returns preview rows (old, new, reason_or_None) and may raise re.error.
+	sample (a PlaceholderSample) feeds the example in the placeholder popup.
 	"""
-	dialog = _RenameDialog(mode, compute, initial_search)
+	dialog = _RenameDialog(mode, compute, initial_search, sample)
 	if dialog.exec_() != QDialog.Accepted:
 		return None
 	return dialog.inputs()

@@ -6,8 +6,8 @@ from fman.url import basename
 
 from .dialog import MODE_RENAME, MODE_REPLACE, show_rename_dialog
 from .naming import (
-	apply_case, build_pattern_names, build_replace_names, different_extension,
-	plan_moves, preview_rows,
+	PlaceholderSample, apply_case, build_pattern_names, build_replace_names,
+	different_extension, plan_moves, preview_rows,
 )
 
 try:
@@ -43,7 +43,9 @@ class PowerRename(DirectoryPaneCommand):
 				modified, folder, change_extension)
 			return [apply_case(name, inputs['name_case'], inputs['ext_case']) for name in built]
 
-		inputs = show_rename_dialog(MODE_RENAME, _previewer(dir_url, names, new_names))
+		# An empty folder leaves names empty, so the popup falls back to its own example file.
+		sample = PlaceholderSample(names[0], modified[0], folder) if names else None
+		inputs = show_rename_dialog(MODE_RENAME, _previewer(dir_url, names, new_names), sample=sample)
 		if inputs is None:
 			return
 

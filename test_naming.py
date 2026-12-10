@@ -199,5 +199,29 @@ class PlanMovesTest(TimedTestCase):
 			[('a', 'x', None), ('c', 'x', naming.REASON_DUPLICATE)])
 
 
+class PlaceholderTest(TimedTestCase):
+	def test_date_format_joins_parts(self):
+		self.assertEqual(naming.date_format('%Y', '%m', '%d', '', '-'), '%Y-%m-%d')
+		self.assertEqual(naming.date_format('%y', '%m', '%d', '', ''), '%y%m%d')
+		self.assertEqual(naming.date_format('%Y', '%B', '', '', '_'), '%Y_%B')
+		self.assertEqual(naming.date_format('%Y', '%m', '%d', '%H%M', '-'), '%Y-%m-%d-%H%M')
+
+	def test_date_format_without_parts_is_empty(self):
+		self.assertEqual(naming.date_format('', '', '', '', '-'), '')
+
+	def test_date_token(self):
+		self.assertEqual(naming.date_token(naming.DEFAULT_DATE_FORMAT), '{date}')
+		self.assertEqual(naming.date_token('%y'), '{date:%y}')
+
+	def test_counter_token(self):
+		self.assertEqual(naming.counter_token(3), '###')
+
+	def test_built_tokens_round_trip(self):
+		pattern = naming.date_token(naming.date_format('%y', '%m', '', '', '_')) + '_' + naming.counter_token(2)
+		self.assertEqual(
+			naming.build_pattern_names(['a.jpg'], pattern, modified=[datetime(2026, 12, 10)]),
+			['26_12_01.jpg'])
+
+
 if __name__ == '__main__':
 	unittest.main()
