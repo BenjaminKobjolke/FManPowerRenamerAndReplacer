@@ -1,7 +1,8 @@
 """Focused tests for the pure name-building logic of Power Rename / Replace.
 
-Run: python test_naming.py
+Run: tools\run_tests.bat (or python test_naming.py -v)
 """
+import faulthandler
 import os
 import re
 import sys
@@ -13,11 +14,21 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pow
 import naming  # noqa: E402
 
 
+# Shorter than the watcher's 540 s command limit, so a hung test fails fast with a traceback.
+TEST_TIMEOUT_SECONDS = 30
+
+
+class TimedTestCase(unittest.TestCase):
+	def setUp(self):
+		faulthandler.dump_traceback_later(TEST_TIMEOUT_SECONDS, exit=True)
+		self.addCleanup(faulthandler.cancel_dump_traceback_later)
+
+
 def never_taken(name):
 	return False
 
 
-class PatternTest(unittest.TestCase):
+class PatternTest(TimedTestCase):
 	def test_counter_anywhere_keeps_rest(self):
 		self.assertEqual(
 			naming.build_pattern_names(['x.jpg', 'y.jpg'], 'a_##_b'),
@@ -81,7 +92,7 @@ class PatternTest(unittest.TestCase):
 		self.assertEqual(naming.build_pattern_names(['a.txt'], '$x_#'), ['x_1.txt'])
 
 
-class ReplaceTest(unittest.TestCase):
+class ReplaceTest(TimedTestCase):
 	def test_plain_with_regex_metacharacters(self):
 		self.assertEqual(
 			naming.build_replace_names(['a.(1)+.txt'], '.(1)+', '\\1'), ['a\\1.txt'])
@@ -107,7 +118,7 @@ class ReplaceTest(unittest.TestCase):
 		self.assertEqual(naming.build_replace_names(['ab.txt'], '$a', 'x'), ['xb.txt'])
 
 
-class CaseTest(unittest.TestCase):
+class CaseTest(TimedTestCase):
 	def test_name_and_extension_case(self):
 		self.assertEqual(naming.apply_case('My File.JPG', 'lower', 'keep'), 'my file.JPG')
 		self.assertEqual(naming.apply_case('my file.jpg', 'upper', 'upper'), 'MY FILE.JPG')
@@ -130,7 +141,7 @@ def replay(start_names, moves):
 	return sorted(folder.values())
 
 
-class PlanMovesTest(unittest.TestCase):
+class PlanMovesTest(TimedTestCase):
 	def check_roundtrip(self, old, new, others=()):
 		taken = {n.casefold() for n in list(old) + list(others)}
 		moves, skipped = naming.plan_moves(old, new, lambda n: n.casefold() in taken)
